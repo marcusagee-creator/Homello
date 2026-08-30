@@ -146,6 +146,8 @@ export class propertyQueries {
         photos
         isActive
         standardStatus
+        listingContractDate
+        closeDate
         createdBy
         createdAt
         updatedAt

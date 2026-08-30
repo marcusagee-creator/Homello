@@ -52,6 +52,7 @@ import {
   FavoritePlaceCommuteItem,
   calculateFitScore,
 } from "./components/lifestyleHelpers";
+import { getListingHistoryLabel } from "@/utils/listingHistory";
 
 export default function ListingDetailsScreen() {
   const { top, bottom } = useInsets();
@@ -225,6 +226,23 @@ export default function ListingDetailsScreen() {
   const status = listing?.propertyType || "ForSale";
   const formattedStatus = status.replace(/([A-Z])/g, " $1").trim();
 
+  /**
+   * Only populated for a home whose listing cycle has closed. A relisted home
+   * never reaches here — the server supersedes the older cycle — so this is
+   * always the property's most recent listing.
+   */
+  const listingHistory = useMemo(
+    () =>
+      getListingHistoryLabel({
+        standardStatus: listing?.standardStatus,
+        closeDate: listing?.closeDate,
+        listingContractDate: listing?.listingContractDate,
+        isMls: listing?.isMls,
+        isActive: (listing as { isActive?: boolean | null })?.isActive,
+      }),
+    [listing],
+  );
+
   const isRental = useMemo(() => {
     const pt = listing?.propertyType ?? "";
     return (
@@ -258,6 +276,16 @@ export default function ListingDetailsScreen() {
                     ? String(listing.daysOnMarket)
                     : "—",
               },
+              // A home whose only listing cycle has closed still shows — a
+              // relisted one never gets here, its old cycle is superseded
+              // server-side. Say when it was last listed and sold so it does
+              // not read as a live listing.
+              ...(listingHistory.listedOn
+                ? [{ label: "Last listed", value: listingHistory.listedOn }]
+                : []),
+              ...(listingHistory.soldOn
+                ? [{ label: "Last sold", value: listingHistory.soldOn }]
+                : []),
             ],
           },
         ],
@@ -489,6 +517,8 @@ export default function ListingDetailsScreen() {
       sqft,
       showPriceDrop,
       formattedStatus,
+      listingHistory.listedOn,
+      listingHistory.soldOn,
     ],
   );
 

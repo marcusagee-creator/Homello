@@ -95,6 +95,8 @@ function mapListingToUi(item: PropertyListing | GqlProperty): Property {
     matchReasons: [],
     isMls: item.isMls ?? false,
     standardStatus: (item as GqlProperty).standardStatus ?? rawItem.standardStatus ?? undefined,
+    listingContractDate: rawItem.listingContractDate ?? undefined,
+    closeDate: rawItem.closeDate ?? undefined,
     yearBuilt: (item as GqlProperty).yearBuilt ?? undefined,
     propertyType: item.propertyType ?? "",
     propertySubType: (item as GqlProperty).propertySubType ?? undefined,

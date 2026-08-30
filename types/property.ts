@@ -58,6 +58,10 @@ export interface Property {
   listAgentPhone?: Nullable<string>;
   daysOnMarket?: Nullable<number>;
   standardStatus?: Nullable<string>;
+  /** When this listing cycle went on the market (MLS ListingContractDate). */
+  listingContractDate?: Nullable<string>;
+  /** When this listing cycle sold (MLS CloseDate). Null while still on market. */
+  closeDate?: Nullable<string>;
   parkingFeatures?: Nullable<Nullable<string>[]>;
   patioAndPorchFeatures?: Nullable<Nullable<string>[]>;
   fireplacesTotal?: Nullable<number>;
