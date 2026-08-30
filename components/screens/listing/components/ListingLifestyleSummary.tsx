@@ -16,7 +16,8 @@ interface Props {
   propertyLocation: { lat: number; lng: number };
   favoritePlaces: FavoritePlace[];
   commutes?: FavoritePlaceCommuteItem[];
-  fitScore: number;
+  /** null when there is no score to show yet (loading, or nothing measurable). */
+  fitScore: number | null;
   isLoading?: boolean;
   onPressSummary?: () => void;
 }
@@ -35,7 +36,7 @@ export default function ListingLifestyleSummary({
     navigateToProfile();
   };
 
-  const score = Math.round(fitScore);
+  const score = fitScore == null ? null : Math.round(fitScore);
   const styles = getFitStyles(score);
 
   return (
@@ -131,19 +132,33 @@ export default function ListingLifestyleSummary({
             className={`${styles.bgClass} p-6 flex-row items-center border-t border-gray-100`}
           >
             <View className={`w-16 h-16 rounded-full bg-white border-4 ${styles.borderColorClass} items-center justify-center mr-4 shadow-sm`}>
-              <CustomText className={`${styles.scoreCircleClass} font-bold`} size={24}>
-                {score}
-              </CustomText>
-              <CustomText className={`${styles.scoreCircleClass} opacity-60 font-medium -mt-1`} size={10}>
-                /100
-              </CustomText>
+              {score == null ? (
+                isLoading ? (
+                  <ActivityIndicator size="small" color="#9CA3AF" />
+                ) : (
+                  <CustomText className={`${styles.scoreCircleClass} font-bold`} size={24}>
+                    —
+                  </CustomText>
+                )
+              ) : (
+                <>
+                  <CustomText className={`${styles.scoreCircleClass} font-bold`} size={24}>
+                    {score}
+                  </CustomText>
+                  <CustomText className={`${styles.scoreCircleClass} opacity-60 font-medium -mt-1`} size={10}>
+                    /100
+                  </CustomText>
+                </>
+              )}
             </View>
             <View className="flex-1">
               <CustomText className={`${styles.headingColorClass} font-bold`} size={18}>
                 Lifestyle Fit Score
               </CustomText>
               <CustomText className={`${styles.subheadingColorClass} mt-1`} size={14}>
-                {styles.message}
+                {score == null && isLoading
+                  ? "Calculating drive times…"
+                  : styles.message}
               </CustomText>
             </View>
           </Pressable>

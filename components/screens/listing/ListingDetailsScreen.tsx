@@ -48,7 +48,11 @@ import { FavoritePlace } from "@/lib/graphql/graphql.schema";
 import ListingLifestyleSummary from "./components/ListingLifestyleSummary";
 import LifestyleModal from "./components/LifestyleModal";
 import { getCommuteTime } from "@/utils/func/google-map";
-import { FavoritePlaceCommuteItem } from "./components/lifestyleHelpers";
+import {
+  FavoritePlaceCommuteItem,
+  calculateFitScore,
+} from "./components/lifestyleHelpers";
+import { getListingHistoryLabel } from "@/utils/listingHistory";
 
 export default function ListingDetailsScreen() {
   const { top, bottom } = useInsets();
@@ -204,33 +208,13 @@ export default function ListingDetailsScreen() {
       favoritePlaces.length > 0,
   });
 
+  // null means "no score to show" — still loading, no favorite places, or
+  // nothing we could measure. The UI renders a neutral state for it rather
+  // than a low score, which would wrongly read as "this home is a bad fit".
   const fitScore = useMemo(() => {
-    if (favoritePlaces.length === 0) return 100;
-    if (isCommutesLoading) return 100;
-
-    // If we have favorite places but no successful commutes, it's likely they are too far
-    if (!commutes || commutes.length === 0) return 40;
-
-    const baseScore = 100;
-    const commutesWithDriveTime = commutes.filter(
-      (item) => item?.commute?.durationValue != null,
-    );
-
-    const penaltyPerPlace = commutesWithDriveTime.reduce((acc, curr) => {
-      const mins = (curr?.commute?.durationValue || 0) / 60;
-      // Heavier penalty for very long commutes
-      if (mins > 60) return acc + 40;
-      if (mins > 30) return acc + 20;
-      if (mins > 15) return acc + (mins - 15) * 1.5;
-      return acc;
-    }, 0);
-
-    // If some favorite places are missing from commutes (failed to calculate), add a flat penalty
-    const missingPlacesPenalty =
-      (favoritePlaces.length - commutesWithDriveTime.length) * 30;
-
-    return Math.max(0, Math.min(100, baseScore - penaltyPerPlace - missingPlacesPenalty));
-  }, [favoritePlaces.length, commutes, isCommutesLoading]);
+    if (isCommutesLoading) return null;
+    return calculateFitScore(commutes);
+  }, [commutes, isCommutesLoading]);
 
   const beds = listing?.beds ?? 0;
   const baths = listing?.baths ?? 0;
@@ -241,6 +225,23 @@ export default function ListingDetailsScreen() {
 
   const status = listing?.propertyType || "ForSale";
   const formattedStatus = status.replace(/([A-Z])/g, " $1").trim();
+
+  /**
+   * Only populated for a home whose listing cycle has closed. A relisted home
+   * never reaches here — the server supersedes the older cycle — so this is
+   * always the property's most recent listing.
+   */
+  const listingHistory = useMemo(
+    () =>
+      getListingHistoryLabel({
+        standardStatus: listing?.standardStatus,
+        closeDate: listing?.closeDate,
+        listingContractDate: listing?.listingContractDate,
+        isMls: listing?.isMls,
+        isActive: (listing as { isActive?: boolean | null })?.isActive,
+      }),
+    [listing],
+  );
 
   const isRental = useMemo(() => {
     const pt = listing?.propertyType ?? "";
@@ -275,6 +276,16 @@ export default function ListingDetailsScreen() {
                     ? String(listing.daysOnMarket)
                     : "—",
               },
+              // A home whose only listing cycle has closed still shows — a
+              // relisted one never gets here, its old cycle is superseded
+              // server-side. Say when it was last listed and sold so it does
+              // not read as a live listing.
+              ...(listingHistory.listedOn
+                ? [{ label: "Last listed", value: listingHistory.listedOn }]
+                : []),
+              ...(listingHistory.soldOn
+                ? [{ label: "Last sold", value: listingHistory.soldOn }]
+                : []),
             ],
           },
         ],
@@ -506,6 +517,8 @@ export default function ListingDetailsScreen() {
       sqft,
       showPriceDrop,
       formattedStatus,
+      listingHistory.listedOn,
+      listingHistory.soldOn,
     ],
   );
 
