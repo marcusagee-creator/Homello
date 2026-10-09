@@ -1,0 +1,30 @@
+{
+  "company_name": "Example Hardware Co",
+  "start_date": "2026-11-01",
+  "years": 5,
+  "cash_today": 40000,
+  "raise_amount": 250000,
+  "raise_month": 2,
+  "revenue_start_month": 9,
+  "customers_today": 0,
+  "new_customers_per_month": 20,
+  "new_customer_growth": 4,
+  "price": 900,
+  "recurring": false,
+  "churn": 0,
+  "gross_margin": 45,
+  "founder_pay": 0,
+  "other_opex": 3000,
+  "opex_increase": 5,
+  "marketing": 2000,
+  "payroll_load": 15,
+  "one_time_amount": 60000,
+  "one_time_month": 4,
+  "hires": [{"role": "Manufacturing lead", "monthly_salary": 6500, "start_month": 6}],
+  "use_of_funds": [
+    {"item": "Tooling + first production run", "amount": 120000},
+    {"item": "Manufacturing hire", "amount": 80000},
+    {"item": "Launch marketing", "amount": 50000}
+  ],
+  "assumed": ["gross_margin", "new_customer_growth"]
+}

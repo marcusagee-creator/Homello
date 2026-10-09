@@ -1,0 +1,34 @@
+{
+  "company_name": "Example SaaS Co",
+  "start_date": "2026-11-01",
+  "years": 3,
+  "cash_today": 60000,
+  "raise_amount": 500000,
+  "raise_month": 3,
+  "revenue_start_month": 1,
+  "customers_today": 12,
+  "new_customers_per_month": 3,
+  "new_customer_growth": 6,
+  "price": 400,
+  "recurring": true,
+  "churn": 3,
+  "gross_margin": 80,
+  "founder_pay": 8000,
+  "other_opex": 4000,
+  "opex_increase": 5,
+  "marketing": 3000,
+  "payroll_load": 20,
+  "one_time_amount": 0,
+  "one_time_month": 1,
+  "hires": [
+    {"role": "Engineer", "monthly_salary": 9000, "start_month": 3},
+    {"role": "Sales rep", "monthly_salary": 6000, "start_month": 6}
+  ],
+  "use_of_funds": [
+    {"item": "Engineering hire", "amount": 250000},
+    {"item": "Sales hire + marketing", "amount": 175000},
+    {"item": "Reserve", "amount": 75000}
+  ],
+  "raise_scenarios": [250000, 500000, 750000, 1000000],
+  "assumed": ["churn", "payroll_load", "opex_increase"]
+}
